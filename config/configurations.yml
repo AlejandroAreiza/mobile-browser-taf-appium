@@ -1,0 +1,24 @@
+appium:
+  server_url: "http://localhost:4723"
+  capabilities:
+    platformName: "Android"
+    automationName: "UiAutomator2"
+    browserName: "Chrome"
+    deviceName: "TestTablet"
+    chromedriverAutodownload: true
+    # chromedriverExecutableDir: "./config/driver/chromedriver"
+    autoGrantPermissions: true
+    newCommandTimeout: 120
+    "goog:chromeOptions":
+      args:
+        - "--disable-fre"
+        - "--no-first-run"
+        - "--no-default-browser-check"
+        - "--disable-notifications"
+web:
+  base_url: "https://www.tuimusement.com/uk/"
+
+timeouts:
+  implicit: 0
+  explicit: 10
+  page_load: 30

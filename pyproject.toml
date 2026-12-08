@@ -1,0 +1,158 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mobile-browser-taf-appium"
+version = "1.0.0"
+description = "Mobile browser test automation framework for Android (Python, Appium, Screenplay-style tests)"
+authors = [{name = "Alejandro Areiza", email = "ing.alejandroareiza@example.com"}]
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.8"
+
+# Dependencies (replaces requirements.txt)
+dependencies = [
+    "appium-python-client>=3.1.0",
+    "selenium>=4.15.0",
+    "pytest>=7.4.2",
+    "pytest-html>=4.1.0",
+    "pytest-sugar>=1.0.0",
+    "pyyaml>=6.0.1",
+    "assertpy>=1.1",
+    "structlog>=23.2.0",
+    "requests>=2.31.0",
+]
+
+# Development dependencies (optional)
+[project.optional-dependencies]
+dev = [
+    "black>=23.9.0",
+    "ruff>=0.8.0",
+    "pytest-cov>=4.1.0",
+    "mypy>=1.5.0",
+]
+
+# Package discovery configuration
+[tool.setuptools.packages.find]
+include = ["helpers*", "pages*", "object_repository*"]
+exclude = ["tests*", "config*"]
+
+# MyPy Configuration
+[tool.mypy]
+python_version = "3.13"
+strict = true
+explicit_package_bases = true
+exclude = [
+    "build/",
+    "dist/",
+    ".venv/",
+    "venv/",
+    "__pycache__/",
+    ".pytest_cache/",
+    ".git/",
+    ".vscode/",
+    "logs/",
+    ".*\\.egg-info/",
+    "appium.log",
+    "reports/"
+]
+
+[[tool.mypy.overrides]]
+module = [
+  "yaml",
+  "yaml.*",
+  "selenium",
+  "selenium.*",
+  "appium",
+  "appium.*",
+  "pytest",
+  "pytest.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+# Pytest Configuration
+[tool.pytest.ini_options]
+minversion = "7.4.2"
+testpaths = ["tests"]
+addopts = [
+  "--tb=short",
+  "--capture=no",
+  "--html=reports/report.html",
+  "--self-contained-html",
+  "-v"
+]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "smoke: Quick smoke tests",
+    "regression: Full regression tests", 
+    "search: Search functionality tests",
+]
+
+# Black Configuration
+[tool.black]
+line-length = 88
+target-version = ['py38', 'py39', 'py310', 'py311', 'py312', 'py313']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.eggs
+    | \.git
+    | \.venv
+    | venv
+    | build
+    | dist
+)/
+'''
+
+# Ruff Configuration (linting; formatting is handled by Black)
+[tool.ruff]
+line-length = 88
+target-version = "py38"
+extend-exclude = ["reports", "logs"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F"]  # same rule families as flake8
+ignore = ["E501"]  # line length is handled by Black
+
+# Coverage Configuration
+[tool.coverage.run]
+source = ["helpers", "pages", "object_repository", "tests"]
+omit = [
+    "*/venv/*",
+    "*/.venv/*", 
+    "*/__pycache__/*"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError", 
+    "raise NotImplementedError",
+]
+
+# Add logging configuration section
+[tool.logging]
+version = 1
+disable_existing_loggers = false
+
+[tool.logging.formatters.detailed]
+format = "%(asctime)s - %(name)s - %(levelname)s - %(funcName)s:%(lineno)d - %(message)s"
+
+[tool.logging.handlers.console]
+class = "logging.StreamHandler"
+level = "INFO"
+formatter = "detailed"
+
+[tool.logging.handlers.file]
+class = "logging.FileHandler"
+filename = "logs/automation.log"
+level = "DEBUG"
+formatter = "detailed"
